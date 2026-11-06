@@ -37,6 +37,9 @@ const SiteFooter = () => (
         </a>{" "}
         — tools for grammar, listening, speaking and exam prep, built by a certified trainer.
       </p>
+      <p className="mt-2">
+        Website by <a href="https://thevitrine.fr/en/" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-primary transition-colors">The Vitrine</a>
+      </p>
     </div>
   </footer>
 );
