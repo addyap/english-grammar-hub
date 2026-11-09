@@ -36,6 +36,13 @@ const urls: UrlEntry[] = [
     .filter((s) => topics.some((t) => t.sectionSlug === s.slug))
     .map((s): UrlEntry => ({ loc: `/section/${s.slug}`, priority: 0.7 })),
   ...topics.map((t): UrlEntry => ({ loc: `/grammar/${t.slug}`, priority: 0.9 })),
+  // Exercise pages: the topic page links to the first two (ExercisePage reads
+  // /exercise/2 as the second and anything else as the first). Leaving them out
+  // let Google find all of them via links but rank them as low priority
+  // ("Discovered - currently not indexed").
+  ...topics.flatMap((t) =>
+    t.exercises.slice(0, 2).map((_, i): UrlEntry => ({ loc: `/grammar/${t.slug}/exercise/${i + 1}`, priority: 0.6 })),
+  ),
 ];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>

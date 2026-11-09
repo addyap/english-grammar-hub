@@ -12,7 +12,7 @@ const AntonyAddyBar = () => (
     </a>
     <ul className="aa-bar-services" lang="en">
       <li><a href="https://www.antonyaddy.com/offres-de-formation" aria-current="true">English</a></li>
-      <li><a href="https://www.antonyaddy.com/sites-web/en">Websites</a></li>
+      <li><a href="https://thevitrine.fr/en/#work">Websites</a></li>
       <li><a href="https://www.antonyaddy.com/ia/en">AI</a></li>
     </ul>
   </nav>

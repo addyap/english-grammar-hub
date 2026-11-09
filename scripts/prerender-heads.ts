@@ -36,6 +36,13 @@ const dist = path.resolve(__dirname, "../dist/grammatica");
 function metaForPath(urlPath: string): PageMeta | undefined {
   if (urlPath in STATIC_PAGES) return STATIC_PAGES[urlPath as keyof typeof STATIC_PAGES];
   const [, kind, slug, sub] = urlPath.split("/");
+  if (kind === "grammar" && sub === "exercise") {
+    const topic = topics.find((t) => t.slug === slug);
+    const exercise = topic?.exercises[urlPath.endsWith("/2") ? 1 : 0];
+    if (!topic || !exercise) return undefined;
+    const meta = exerciseMeta(topic.title, exercise.title);
+    return { ...meta, description: toMetaDescription(meta.description) };
+  }
   if (kind === "grammar" && !sub) {
     const topic = topics.find((t) => t.slug === slug);
     return topic && { title: topic.title, description: toMetaDescription(paragraphToPlainText(topic.explanations.en[0])) };
@@ -78,6 +85,13 @@ function bodyForPath(urlPath: string, meta: PageMeta): string {
     );
   }
   const [, kind, slug, sub] = urlPath.split("/");
+  if (kind === "grammar" && sub === "exercise") {
+    const topic = topics.find((t) => t.slug === slug);
+    const exercise = topic?.exercises[urlPath.endsWith("/2") ? 1 : 0];
+    if (!topic || !exercise) return undefined;
+    const meta = exerciseMeta(topic.title, exercise.title);
+    return { ...meta, description: toMetaDescription(meta.description) };
+  }
   if (kind === "grammar" && !sub) {
     const topic = topics.find((t) => t.slug === slug)!;
     const section = sections.find((s) => s.slug === topic.sectionSlug);
@@ -183,19 +197,11 @@ for (const urlPath of paths) {
   written++;
 }
 
-// Routes the app links to but the sitemap leaves out. There is no SPA
-// catch-all rewrite (unknown paths get a real 404), so each needs its own file
-// or a direct hit or refresh would 404. ExercisePage reads /exercise/2 as the
-// second exercise and anything else as the first; the links use 1 and 2.
+// /progress is linked but left out of the sitemap (it has no indexable
+// content). There is no SPA catch-all rewrite (unknown paths get a real 404),
+// so it needs its own file or a direct hit or refresh would 404.
 writePage("/progress", STATIC_PAGES["/progress"]);
 written++;
-for (const topic of topics) {
-  topic.exercises.slice(0, 2).forEach((exercise, i) => {
-    const meta = exerciseMeta(topic.title, exercise.title);
-    writePage(`/grammar/${topic.slug}/exercise/${i + 1}`, { ...meta, description: toMetaDescription(meta.description) });
-    written++;
-  });
-}
 
 // Vercel serves 404.html from the output root (dist/, not dist/grammatica)
 // with a 404 status for any path no file matches. The SPA boots from it and
