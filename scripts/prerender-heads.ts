@@ -86,11 +86,24 @@ function bodyForPath(urlPath: string, meta: PageMeta): string {
   }
   const [, kind, slug, sub] = urlPath.split("/");
   if (kind === "grammar" && sub === "exercise") {
-    const topic = topics.find((t) => t.slug === slug);
-    const exercise = topic?.exercises[urlPath.endsWith("/2") ? 1 : 0];
-    if (!topic || !exercise) return undefined;
-    const meta = exerciseMeta(topic.title, exercise.title);
-    return { ...meta, description: toMetaDescription(meta.description) };
+    // Each exercise's own questions. This branch used to return the page's meta
+    // object (copied from metaForPath), so every exercise page's body read
+    // "[object Object]" and Google folded them together as duplicates.
+    const topic = topics.find((t) => t.slug === slug)!;
+    const index = urlPath.endsWith("/2") ? 1 : 0;
+    const exercise = topic.exercises[index];
+    const section = sections.find((s) => s.slug === topic.sectionSlug);
+    const others = topic.exercises
+      .map((ex, i) => (i === index ? "" : link(`/grammar/${topic.slug}/exercise/${i + 1}`, ex.title)))
+      .filter(Boolean);
+    return (
+      intro +
+      `<p>Level ${topic.level} · Review: ${link(`/grammar/${topic.slug}`, topic.title)}` +
+      `${section ? ` · ${link(`/section/${section.slug}`, section.title)}` : ""}</p>` +
+      `<h2>Questions</h2>` +
+      `<ol>${exercise.questions.map((q) => `<li><p>${escapeHtml(q.sentence)} (${q.options.map(escapeHtml).join(" / ")})</p><p>${escapeHtml(q.explanation)}</p></li>`).join("")}</ol>` +
+      (others.length ? `<p>More practice: ${others.join(" · ")}</p>` : "")
+    );
   }
   if (kind === "grammar" && !sub) {
     const topic = topics.find((t) => t.slug === slug)!;
