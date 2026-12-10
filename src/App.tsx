@@ -28,6 +28,11 @@ function App() {
       <BrowserRouter basename={BASE_PATH}>
         <AntonyAddyBar />
         <SiteHeader />
+        {/* At least a screen tall: pages that load their content after the
+            first render (topics, exercises) otherwise show the footer right
+            under the header and then push it down, a layout shift Search
+            Console flagged on desktop (CLS 0.47). */}
+        <main className="min-h-[100svh]">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/section/:sectionSlug" element={<SectionPage />} />
@@ -47,6 +52,7 @@ function App() {
           <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </main>
         <SiteFooter />
       </BrowserRouter>
     </ThemeProvider>
