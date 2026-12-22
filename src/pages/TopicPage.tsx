@@ -11,6 +11,7 @@ import { useSeo } from "@/hooks/useSeo";
 import { buildBreadcrumbJsonLd, paragraphToPlainText, toMetaDescription } from "@/lib/seo";
 import { hasTopicAccess } from "@/lib/entitlements";
 import PremiumGate from "@/components/PremiumGate";
+import FrenchCourseLink from "@/components/FrenchCourseLink";
 
 const TopicPage = () => {
   const { topicSlug } = useParams<{ topicSlug: string }>();
@@ -114,6 +115,8 @@ const TopicPage = () => {
           {topic.exercises[1].title}
         </Link>
       </div>
+
+      <FrenchCourseLink />
 
       <RelatedTopics relatedSlugs={topicsRegistry.find((t) => t.slug === topic.slug)?.relatedSlugs} />
     </div>
