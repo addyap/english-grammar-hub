@@ -26,8 +26,8 @@ import { FALSE_FRIENDS_LISTS } from "../src/data/falseFriends";
 import { IRREGULAR_VERB_GROUPS } from "../src/data/irregularVerbs";
 import { LINKING_WORD_CATEGORIES } from "../src/data/linkingWords";
 import { PUNCTUATION_RULES } from "../src/data/punctuation";
-import { STATIC_PAGES, exerciseMeta, type PageMeta } from "../src/lib/pageMeta";
-import { SITE_URL, pageUrl, formatTitle, sectionPageTitle, toMetaDescription, paragraphToPlainText } from "../src/lib/seo";
+import { STATIC_PAGES, exerciseMeta, topicMeta, type PageMeta } from "../src/lib/pageMeta";
+import { SITE_URL, pageUrl, formatTitle, sectionPageTitle, toMetaDescription } from "../src/lib/seo";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(__dirname, "../dist/grammatica");
@@ -45,7 +45,7 @@ function metaForPath(urlPath: string): PageMeta | undefined {
   }
   if (kind === "grammar" && !sub) {
     const topic = topics.find((t) => t.slug === slug);
-    return topic && { title: topic.title, description: toMetaDescription(paragraphToPlainText(topic.explanations.en[0])) };
+    return topic && topicMeta(topic);
   }
   if (kind === "section") {
     const section = sections.find((s) => s.slug === slug);

@@ -8,7 +8,8 @@ import RelatedTopics from "@/components/RelatedTopics";
 import { topicsRegistry } from "@/data/topics/registry";
 import { LANGUAGES, type LanguageCode, type GrammarTopicContent } from "@/data/types";
 import { useSeo } from "@/hooks/useSeo";
-import { buildBreadcrumbJsonLd, paragraphToPlainText, toMetaDescription } from "@/lib/seo";
+import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { topicMeta } from "@/lib/pageMeta";
 import { hasTopicAccess } from "@/lib/entitlements";
 import PremiumGate from "@/components/PremiumGate";
 import FrenchCourseLink from "@/components/FrenchCourseLink";
@@ -26,10 +27,8 @@ const TopicPage = () => {
   const section = topic ? sections.find((s) => s.slug === topic.sectionSlug) : undefined;
 
   useSeo({
-    title: topic?.title ?? "Grammar topic",
-    description: topic
-      ? toMetaDescription(paragraphToPlainText(topic.explanations.en[0]))
-      : "English grammar explained in your language.",
+    title: topic ? topicMeta(topic).title : "Grammar topic",
+    description: topic ? topicMeta(topic).description : "English grammar explained in your language.",
     path: `/grammar/${topicSlug ?? ""}`,
     jsonLd: topic
       ? buildBreadcrumbJsonLd([

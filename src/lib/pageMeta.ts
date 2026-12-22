@@ -4,7 +4,12 @@
  * the same values at build time to bake them into per-route HTML, so the
  * tags Google sees before JavaScript runs match the ones after. No data
  * imports here: pages import this, and topic content must stay lazy-loaded.
+ * (topics/seo.ts is a small hand-written list, not topic content.)
  */
+
+import { topicSeo } from "../data/topics/seo";
+import type { GrammarTopicContent } from "../data/types";
+import { paragraphToPlainText, toMetaDescription } from "./seo";
 
 export interface PageMeta {
   title: string;
@@ -79,6 +84,14 @@ export const STATIC_PAGES = {
 } satisfies Record<string, PageMeta>;
 
 /** Title and description for /grammar/:topic/exercise/:n, shared by ExercisePage and prerender-heads.ts. */
+/** A topic page's search title and description: the hand-written ones in topics/seo.ts if any, else its title and first paragraph. */
+export function topicMeta(topic: Pick<GrammarTopicContent, "slug" | "title" | "explanations">): PageMeta {
+  return topicSeo[topic.slug] ?? {
+    title: topic.title,
+    description: toMetaDescription(paragraphToPlainText(topic.explanations.en[0])),
+  };
+}
+
 export function exerciseMeta(topicTitle: string, exerciseTitle: string): PageMeta {
   return {
     title: `${exerciseTitle} — ${topicTitle} Exercise`,
